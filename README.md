@@ -65,7 +65,7 @@ cd optimization-php
 
 docker compose up -d --build
 
-docker compose exec optimization-php composer install
+docker compose exec optimization-php composer install --no-dev --optimize-autoloader
 
 # Step 3 : initialize the database
 
@@ -73,9 +73,11 @@ docker compose exec optimization-php bin/console d:d:c
 
 psql postgres://postgres:password@localhost/guitareboissieres -f app/var/db.sql
 
-# Step 4 : start the web server
+# Step 4 : compile the assets (Apache already serves the application)
 
-docker compose exec optimization-php php -S 0.0.0.0:8000 -t public/
+docker compose exec optimization-php php bin/console asset-map:compile
+
+docker compose exec optimization-php chown -R www-data:www-data var/cache
 ```
 
 Your application should now be live at `http://127.0.0.1:8888/carousel`

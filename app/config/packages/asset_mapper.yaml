@@ -3,6 +3,9 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+        # Original photos are only the source of the WebP versions
+        excluded_patterns:
+            - '*/assets/img/*.{JPG,jpg,jpeg,png}'
         missing_import_mode: strict
 
 when@prod:

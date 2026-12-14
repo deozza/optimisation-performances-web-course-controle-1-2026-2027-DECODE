@@ -40,4 +40,15 @@ class GalaxyRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+    public function findCarouselRows(): array
+    {
+        $sql = <<<'SQL'
+            SELECT g.id, g.title, g.description, mf.directus_files_id AS file_id
+            FROM galaxy g
+            INNER JOIN modeles_files mf ON mf.modeles_id = g.modele
+            ORDER BY g.sort, mf.id::int
+            SQL;
+        
+        return $this->getEntityManager()->getConnection()->fetchAllAssociative($sql);
+    }
 }

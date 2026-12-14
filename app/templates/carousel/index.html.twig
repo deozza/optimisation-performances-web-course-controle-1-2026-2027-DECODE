@@ -1,6 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello CarouselController!{% endblock %}
+{% block title %}Galaxie Boissières : guitares électriques custom{% endblock %}
+{% block description %}Découvrez les guitares électriques Boissières : modèles Saturne, Mars et Vénus, en version custom ou standard, avec photos, bois et micros.{% endblock %}
+
 
 {% block body %}
 
@@ -16,13 +18,20 @@
 			{{item.description | raw}}
 		</div>
 		<div class="flex flex-col items-center justify-center w-5/12 space-y-6">
-			
-			<img src="{{asset('img/' ~ item.files[0].filename_disk)}}" class="w-full h-[640px] object-cover">
+			{% set photo = 'img/webp/' ~ item.files[0].id %}
+			<img 
+				src="{{ asset(photo ~ '-960.webp') }}" 
+				srcset="{{ asset(photo ~ '-960.webp') }} 960w, {{ asset(photo ~ '-1920.webp') }} 1920w"
+				sizes="max(38vw, 960px)"
+				{% if not loop.first %}loading="lazy"{% endif %}
+				class="w-full h-[640px] object-cover"
+				alt="Guitare {{ item.name }}"
+			>
 
 			<div class="flex flex-row items-center justify-center space-x-6">
 				{% for file in item.files %}
 					{% if loop.index0 != 0 %}
-						<img src="{{asset('img/' ~ file.filename_disk)}}" class="w-full max-h-14 object-cover">
+						<img src="{{ asset('img/webp/' ~ file.id ~ '-360.webp') }}" loading="lazy" class="w-full max-h-14 object-cover" alt="Guitare {{ item.name }}, photo {{ loop.index }}">
 					{% endif%}
 				{% endfor%}
 			</div>
