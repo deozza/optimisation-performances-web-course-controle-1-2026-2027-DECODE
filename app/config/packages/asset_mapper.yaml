@@ -3,6 +3,10 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+        # Les JPEG d'origine (~917 Mo) ne doivent pas être empreintés ni publiés.
+        # Les dérivés servis par /carousel sont dans assets/img-opt/.
+        excluded_patterns:
+            - '*/assets/img/*'
         missing_import_mode: strict
 
 when@prod:

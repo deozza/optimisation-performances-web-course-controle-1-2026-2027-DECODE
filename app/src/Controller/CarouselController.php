@@ -2,10 +2,7 @@
 
 namespace App\Controller;
 
-use App\Repository\DirectusFilesRepository;
 use App\Repository\GalaxyRepository;
-use App\Repository\ModelesFilesRepository;
-use App\Repository\ModelesRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -13,33 +10,39 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CarouselController extends AbstractController
 {
     #[Route('/carousel', name: 'app_carousel')]
-    public function index(GalaxyRepository $galaxyRepository, ModelesRepository $modelesRepository, ModelesFilesRepository $modelesFilesRepository, DirectusFilesRepository $directusFilesRepository): Response
+    public function index(GalaxyRepository $galaxyRepository): Response
     {
-        $galaxies = $galaxyRepository->findAll();
         $carousel = [];
 
-        foreach($galaxies as $galaxy) {
-            $carouselItem = [
-                'title' => $galaxy->getTitle(),
-                'description' => $galaxy->getDescription(),
-            ];
-            
-            $modele = $modelesRepository->find($galaxy->getModele());
-            $modelesFiles = $modelesFilesRepository->findBy([
-                'modeles_id' => $modele->getId()
-            ]);
-            $files = [];
-
-            foreach($modelesFiles as $modelesFile) {
-                $file = $directusFilesRepository->find($modelesFile->getDirectusFilesId());
-                $files[] = $file;
+        foreach ($galaxyRepository->findCarouselRows() as $row) {
+            $id = $row['galaxy_id'];
+            if (!isset($carousel[$id])) {
+                $carousel[$id] = [
+                    'title' => $row['title'],
+                    'description' => $row['description'],
+                    'files' => [],
+                ];
             }
-            $carouselItem['files'] = $files;
-            $carousel[] = $carouselItem;
+
+            if (null !== $row['filename_disk'] && '' !== $row['filename_disk']) {
+                $carousel[$id]['files'][] = [
+                    'filename_disk' => $row['filename_disk'],
+                ];
+            }
         }
-        
+
+        $sizesPath = $this->getParameter('kernel.project_dir').'/assets/img-opt/sizes.json';
+        $imageSizes = [];
+        if (is_file($sizesPath)) {
+            $decoded = json_decode((string) file_get_contents($sizesPath), true);
+            if (is_array($decoded)) {
+                $imageSizes = $decoded;
+            }
+        }
+
         return $this->render('carousel/index.html.twig', [
-            'carousel' => $carousel
+            'carousel' => array_values($carousel),
+            'image_sizes' => $imageSizes,
         ]);
     }
 }

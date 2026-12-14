@@ -16,15 +16,35 @@
 			{{item.description | raw}}
 		</div>
 		<div class="flex flex-col items-center justify-center w-5/12 space-y-6">
-			
-			<img src="{{asset('img/' ~ item.files[0].filename_disk)}}" class="w-full h-[640px] object-cover">
+			{% if item.files|length > 0 and item.files[0].filename_disk %}
+				{% set hero_stem = item.files[0].filename_disk|split('.')|first %}
+				{% set hero_size = image_sizes[hero_stem].large|default({width: 1200, height: 800}) %}
+				<img
+					src="{{ asset('img-opt/' ~ hero_stem ~ '-1200.webp') }}"
+					width="{{ hero_size.width }}"
+					height="{{ hero_size.height }}"
+					alt="{{ item.title|striptags }}"
+					class="w-full h-[640px] object-cover"
+					{% if loop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}
+				>
+			{% endif %}
 
 			<div class="flex flex-row items-center justify-center space-x-6">
-				{% for file in item.files %}
-					{% if loop.index0 != 0 %}
-						<img src="{{asset('img/' ~ file.filename_disk)}}" class="w-full max-h-14 object-cover">
-					{% endif%}
-				{% endfor%}
+				{% for file in item.files|slice(1) %}
+					{% if file.filename_disk %}
+						{% set thumb_stem = file.filename_disk|split('.')|first %}
+						{% set thumb_size = image_sizes[thumb_stem].thumb|default({width: 160, height: 160}) %}
+						<img
+							src="{{ asset('img-opt/' ~ thumb_stem ~ '-160.webp') }}"
+							width="{{ thumb_size.width }}"
+							height="{{ thumb_size.height }}"
+							alt="{{ item.title|striptags }}"
+							class="w-full max-h-14 object-cover"
+							loading="lazy"
+							decoding="async"
+						>
+					{% endif %}
+				{% endfor %}
 			</div>
 		</div>
 	</section>
