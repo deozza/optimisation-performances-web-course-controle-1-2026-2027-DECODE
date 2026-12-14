@@ -2,42 +2,30 @@
 
 namespace App\Controller;
 
-use App\Repository\DirectusFilesRepository;
 use App\Repository\GalaxyRepository;
-use App\Repository\ModelesFilesRepository;
-use App\Repository\ModelesRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class CarouselController extends AbstractController
 {
     #[Route('/carousel', name: 'app_carousel')]
-    public function index(GalaxyRepository $galaxyRepository, ModelesRepository $modelesRepository, ModelesFilesRepository $modelesFilesRepository, DirectusFilesRepository $directusFilesRepository): Response
+    #[Cache(maxage: 3600, public: true)]
+    public function index(GalaxyRepository $galaxyRepository): Response
     {
-        $galaxies = $galaxyRepository->findAll();
         $carousel = [];
 
-        foreach($galaxies as $galaxy) {
-            $carouselItem = [
-                'title' => $galaxy->getTitle(),
-                'description' => $galaxy->getDescription(),
+        foreach ($galaxyRepository->findCarouselRows() as $row) {
+            $carousel[$row['id']] ??= [
+                'title' => $row['title'],
+                'description' => $row['description'],
+                'alt' => trim(html_entity_decode(strip_tags($row['title']), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+                'files' => [],
             ];
-            
-            $modele = $modelesRepository->find($galaxy->getModele());
-            $modelesFiles = $modelesFilesRepository->findBy([
-                'modeles_id' => $modele->getId()
-            ]);
-            $files = [];
-
-            foreach($modelesFiles as $modelesFile) {
-                $file = $directusFilesRepository->find($modelesFile->getDirectusFilesId());
-                $files[] = $file;
-            }
-            $carouselItem['files'] = $files;
-            $carousel[] = $carouselItem;
+            $carousel[$row['id']]['files'][] = ['filename_disk' => $row['filename_disk']];
         }
-        
+
         return $this->render('carousel/index.html.twig', [
             'carousel' => $carousel
         ]);

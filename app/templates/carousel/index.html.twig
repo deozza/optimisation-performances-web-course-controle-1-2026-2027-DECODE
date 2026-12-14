@@ -1,6 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello CarouselController!{% endblock %}
+{% block title %}La Galaxie Boissières | Guitares Boissières{% endblock %}
+
+{% block description %}Bienvenue dans la Galaxie Boissières : découvrez en photos les guitares Boissières qui ont changé d'orbite, des modèles Saturne, Mars et Vénus.{% endblock %}
 
 {% block body %}
 
@@ -10,21 +12,34 @@
 		<h2 class="text-xl text-center">Ici gravitent les guitares Boissières qui ont changé d'orbite</h2>
 	</section>
 	{% for item in carousel %}
-	<section class="flex flex-row items-center justify-between w-full">
-		<div class="flex flex-col items-center justify-center space-y-6 w-5/12">
-			<h2 class="text-4xl uppercase">{{item.title | raw}}</h2>
+	<section class="flex flex-col md:flex-row items-center justify-between w-full gap-6">
+		<div class="flex flex-col items-center justify-center space-y-6 w-full md:w-5/12">
+			<h2 class="text-4xl uppercase">{{ item.title|striptags('<strong><a>')|raw }}</h2>
 			{{item.description | raw}}
 		</div>
-		<div class="flex flex-col items-center justify-center w-5/12 space-y-6">
+		<div class="flex flex-col items-center justify-center w-full md:w-5/12 space-y-6">
 			
-			<img src="{{asset('img/' ~ item.files[0].filename_disk)}}" class="w-full h-[640px] object-cover">
+			{% set main = item.files[0].filename_disk|split('.')|first %}
+			<picture class="contents">
+				<source srcset="{{ asset('img/optimized/large/' ~ main ~ '.webp') }}" type="image/webp">
+				<img src="{{ asset('img/optimized/large/' ~ main ~ '.jpg') }}"
+				     alt="{{ item.alt }}"
+				     {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+				     decoding="async"
+				     class="w-full h-[640px] object-cover">
+			</picture>
 
 			<div class="flex flex-row items-center justify-center space-x-6">
-				{% for file in item.files %}
-					{% if loop.index0 != 0 %}
-						<img src="{{asset('img/' ~ file.filename_disk)}}" class="w-full max-h-14 object-cover">
-					{% endif%}
-				{% endfor%}
+				{% for file in item.files|slice(1) %}
+					{% set thumb = file.filename_disk|split('.')|first %}
+					<picture class="contents">
+						<source srcset="{{ asset('img/optimized/thumb/' ~ thumb ~ '.webp') }}" type="image/webp">
+						<img src="{{ asset('img/optimized/thumb/' ~ thumb ~ '.jpg') }}"
+						     alt="{{ item.alt }} – photo {{ loop.index + 1 }}"
+						     loading="lazy" decoding="async"
+						     class="w-full max-h-14 object-cover">
+					</picture>
+				{% endfor %}
 			</div>
 		</div>
 	</section>

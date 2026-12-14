@@ -80,6 +80,19 @@ docker compose exec optimization-php php -S 0.0.0.0:8000 -t public/
 
 Your application should now be live at `http://127.0.0.1:8888/carousel`
 
+### Optimized images
+
+The page uses resized copies of the images in `app/assets/img/optimized/`, generated with [ImageMagick](https://imagemagick.org) (`brew install imagemagick`). To regenerate them after adding images:
+
+```bash
+mkdir -p app/assets/img/optimized/large app/assets/img/optimized/thumb
+
+magick mogrify -path app/assets/img/optimized/large -resize 'x1280>' -quality 75 -strip -format webp app/assets/img/*.*
+magick mogrify -path app/assets/img/optimized/large -resize 'x1280>' -quality 75 -strip -format jpg  app/assets/img/*.*
+magick mogrify -path app/assets/img/optimized/thumb -resize 'x120>'  -quality 75 -strip -format webp app/assets/img/*.*
+magick mogrify -path app/assets/img/optimized/thumb -resize 'x120>'  -quality 75 -strip -format jpg  app/assets/img/*.*
+```
+
 ## How to submit
 
 Fork this project by clicking on this button :

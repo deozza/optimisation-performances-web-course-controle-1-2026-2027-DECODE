@@ -3,3 +3,17 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+
+robots:
+    path: /robots.txt
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: seo/robots.txt.twig
+        _format: txt
+
+sitemap:
+    path: /sitemap.xml
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: seo/sitemap.xml.twig
+        _format: xml
