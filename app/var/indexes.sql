@@ -1,0 +1,1 @@
+CREATE INDEX idx_modeles_files_modeles_id ON modeles_files(modeles_id);
