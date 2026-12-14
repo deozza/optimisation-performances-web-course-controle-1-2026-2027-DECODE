@@ -1,6 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello CarouselController!{% endblock %}
+{% block title %}Galaxie Boissières - guitares sur mesure{% endblock %}
+
+{% block description %}Découvrez la Galaxie Boissières : des guitares Boissières sur mesure, faites à la main.{% endblock %}
 
 {% block body %}
 
@@ -17,12 +19,12 @@
 		</div>
 		<div class="flex flex-col items-center justify-center w-5/12 space-y-6">
 			
-			<img src="{{asset('img/' ~ item.files[0].filename_disk)}}" class="w-full h-[640px] object-cover">
+			<img src="{{asset('img/medium/' ~ (item.files[0].filename_disk|split('.')|first) ~ '.webp')}}" alt="{{ item.title|striptags }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %} class="w-full h-[640px] object-cover">
 
 			<div class="flex flex-row items-center justify-center space-x-6">
 				{% for file in item.files %}
 					{% if loop.index0 != 0 %}
-						<img src="{{asset('img/' ~ file.filename_disk)}}" class="w-full max-h-14 object-cover">
+						<img src="{{asset('img/thumb/' ~ (file.filename_disk|split('.')|first) ~ '.webp')}}" alt="{{ item.title|striptags }} - vue {{ loop.index }}" loading="lazy" decoding="async" class="w-full max-h-14 object-cover">
 					{% endif%}
 				{% endfor%}
 			</div>
