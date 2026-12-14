@@ -2,6 +2,10 @@
 
 namespace App\Repository;
 
+use App\Entity\DirectusFiles;
+use App\Entity\ModelesFiles;
+use Doctrine\ORM\Query\Expr\Join;
+
 use App\Entity\Galaxy;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -14,6 +18,21 @@ class GalaxyRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Galaxy::class);
+    }
+
+    public function findCarouselRows(): array
+    {
+        return $this->createQueryBuilder('g')
+            ->select('g.id AS galaxy_id', 'g.title', 'g.description', 'f.filename_disk')
+            ->addSelect('LENGTH(mf.id) AS HIDDEN idLength')
+            ->leftJoin(ModelesFiles::class, 'mf', Join::WITH, 'mf.modeles_id = g.modele')
+            ->leftJoin(DirectusFiles::class, 'f', Join::WITH, 'f.id = mf.directus_files_id')
+            ->orderBy('g.sort')
+            ->addOrderBy('g.id')
+            ->addOrderBy('idLength')
+            ->addOrderBy('mf.id')
+            ->getQuery()
+            ->getArrayResult();
     }
 
     //    /**

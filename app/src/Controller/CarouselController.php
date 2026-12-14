@@ -13,33 +13,29 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CarouselController extends AbstractController
 {
     #[Route('/carousel', name: 'app_carousel')]
-    public function index(GalaxyRepository $galaxyRepository, ModelesRepository $modelesRepository, ModelesFilesRepository $modelesFilesRepository, DirectusFilesRepository $directusFilesRepository): Response
+    public function index(GalaxyRepository $galaxyRepository): Response
     {
-        $galaxies = $galaxyRepository->findAll();
         $carousel = [];
 
-        foreach($galaxies as $galaxy) {
-            $carouselItem = [
-                'title' => $galaxy->getTitle(),
-                'description' => $galaxy->getDescription(),
+        foreach ($galaxyRepository->findCarouselRows() as $row) {
+            $id = $row['galaxy_id'];
+            $carousel[$id] ??= [
+                'title' => $row['title'],
+                'description' => $row['description'],
+                'files' => [],
             ];
-            
-            $modele = $modelesRepository->find($galaxy->getModele());
-            $modelesFiles = $modelesFilesRepository->findBy([
-                'modeles_id' => $modele->getId()
-            ]);
-            $files = [];
 
-            foreach($modelesFiles as $modelesFile) {
-                $file = $directusFilesRepository->find($modelesFile->getDirectusFilesId());
-                $files[] = $file;
+            if ($row['filename_disk'] !== null) {
+                $carousel[$id]['files'][] = ['filename_disk' => $row['filename_disk']];
             }
-            $carouselItem['files'] = $files;
-            $carousel[] = $carouselItem;
         }
-        
-        return $this->render('carousel/index.html.twig', [
-            'carousel' => $carousel
+
+        $response = $this->render('carousel/index.html.twig', [
+            'carousel' => $carousel,
         ]);
+        $response->setPublic();
+        $response->setMaxAge(300);
+
+        return $response;
     }
 }

@@ -19,4 +19,9 @@ RUN apt-get install -y nodejs
 RUN a2enmod rewrite
 RUN service apache2 restart
 
+RUN apt-get install -y libicu-dev && docker-php-ext-install intl opcache
+RUN a2enmod headers
+COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
+ENV APP_ENV=prod APP_DEBUG=0
+
 EXPOSE 80
